@@ -5,22 +5,20 @@
 #include <iostream>
 #include <vector>
 #include <array>
-using real_t = double;
-// EB is [E1, E2, E3, B1, B2, B3]
-using EB_t = std::array<real_t, 6>;
-using coord_t = std::array<real_t, 3>;
+#include "enum.hpp" 
 
 real_t NORM_SQR(const coord_t& v){
     return v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
 }
 
+using namespace hpic;   
 namespace pusher{
     
 
     template <typename T>
     class Pusher{
         public:
-            Pusher( real_t dt, real_t q, real_t m, EB_t EB, coord_t x, coord_t v) :
+            Pusher(real_t dt, real_t q, real_t m, EB_t EB, coord_t x, coord_t v) :
                 dt {dt}, 
                 q {q},
                 m {m},

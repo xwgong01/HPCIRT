@@ -1,0 +1,12 @@
+[simulation]
+resolution = [8, 8]
+extent = [1.0, 1.0]
+origin = [0.0, 0.0]
+dt = 0.01
+nsteps = 2
+
+[particles]
+nmax = 16
+npart = 16
+mass = 1.0
+charge = 1.0

@@ -1,0 +1,103 @@
+Start testing: Oct 09 12:13 CEST
+----------------------------------------------------------
+1/5 Testing: array_t_test
+1/5 Test: array_t_test
+Command: "/home/xingwei/Documents/Observatoire/M2/HPC/build/array_t_test"
+Directory: /home/xingwei/Documents/Observatoire/M2/HPC/build
+"array_t_test" start time: Oct 09 12:13 CEST
+Output:
+----------------------------------------------------------
+Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
+  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
+  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
+  For unit testing set OMP_PROC_BIND=false
+
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"array_t_test" end time: Oct 09 12:13 CEST
+"array_t_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: domain_test
+2/5 Test: domain_test
+Command: "/home/xingwei/Documents/Observatoire/M2/HPC/build/domain_test"
+Directory: /home/xingwei/Documents/Observatoire/M2/HPC/build
+"domain_test" start time: Oct 09 12:13 CEST
+Output:
+----------------------------------------------------------
+Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
+  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
+  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
+  For unit testing set OMP_PROC_BIND=false
+
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"domain_test" end time: Oct 09 12:13 CEST
+"domain_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: pusher_test
+3/5 Test: pusher_test
+Command: "/home/xingwei/Documents/Observatoire/M2/HPC/build/pusher_test"
+Directory: /home/xingwei/Documents/Observatoire/M2/HPC/build
+"pusher_test" start time: Oct 09 12:13 CEST
+Output:
+----------------------------------------------------------
+Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
+  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
+  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
+  For unit testing set OMP_PROC_BIND=false
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"pusher_test" end time: Oct 09 12:13 CEST
+"pusher_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: interpolate_test
+4/5 Test: interpolate_test
+Command: "/home/xingwei/Documents/Observatoire/M2/HPC/build/interpolate_test"
+Directory: /home/xingwei/Documents/Observatoire/M2/HPC/build
+"interpolate_test" start time: Oct 09 12:13 CEST
+Output:
+----------------------------------------------------------
+Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
+  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
+  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
+  For unit testing set OMP_PROC_BIND=false
+
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"interpolate_test" end time: Oct 09 12:13 CEST
+"interpolate_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: boundaries_test
+5/5 Test: boundaries_test
+Command: "/home/xingwei/Documents/Observatoire/M2/HPC/build/boundaries_test"
+Directory: /home/xingwei/Documents/Observatoire/M2/HPC/build
+"boundaries_test" start time: Oct 09 12:13 CEST
+Output:
+----------------------------------------------------------
+Kokkos::OpenMP::initialize WARNING: OMP_PROC_BIND environment variable not set
+  In general, for best performance with OpenMP 4.0 or better set OMP_PROC_BIND=spread and OMP_PLACES=threads
+  For best performance with OpenMP 3.1 set OMP_PROC_BIND=true
+  For unit testing set OMP_PROC_BIND=false
+
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"boundaries_test" end time: Oct 09 12:13 CEST
+"boundaries_test" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 09 12:13 CEST

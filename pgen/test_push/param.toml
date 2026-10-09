@@ -1,0 +1,25 @@
+// Simulation params
+name 
+ncells =  [[],[],[]]  //deduce dimension
+extent =  [[]] //deduce dx automatically
+
+//wpe = 1.0
+//c = 1
+//default nromalization, not to change for the moment
+
+boundaries = [["PERIODIC", "PERIODIC"], ...]
+
+PPC = 32
+
+
+// particles
+speciesname = 'p'
+mass = 1836.0
+charge = 1.0
+nmax = 1e6
+
+
+//setup 
+//user specied parameters
+e.g. T = 0.01
+
