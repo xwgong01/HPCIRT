@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/xingwei/Documents/Observatoire/M2/HPC/python/build/cmake_install.cmake",
-		"/home/xingwei/Documents/Observatoire/M2/HPC/python/build/_deps/tomlplusplus-build/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

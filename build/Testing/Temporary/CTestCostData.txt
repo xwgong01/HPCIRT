@@ -1,9 +1,0 @@
-array_t_test 29 0.000999358
-domain_test 24 0.00145433
-pusher_test 24 0.000757632
-interpolate_test 23 0.00095146
-boundaries_test 19 0.00131524
-data_writer_test 10 0.00360236
-periodic_box_test 5 0.00677082
-deposition_test 2 0.0191229
----

@@ -1,5 +1,0 @@
-/home/xingwei/Documents/Observatoire/M2/HPC/python/build/CMakeFiles/hpic.dir
-/home/xingwei/Documents/Observatoire/M2/HPC/python/build/CMakeFiles/edit_cache.dir
-/home/xingwei/Documents/Observatoire/M2/HPC/python/build/CMakeFiles/rebuild_cache.dir
-/home/xingwei/Documents/Observatoire/M2/HPC/python/build/_deps/tomlplusplus-build/CMakeFiles/edit_cache.dir
-/home/xingwei/Documents/Observatoire/M2/HPC/python/build/_deps/tomlplusplus-build/CMakeFiles/rebuild_cache.dir
