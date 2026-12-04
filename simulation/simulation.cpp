@@ -4,8 +4,13 @@
 #include "simulation.hpp"
 #include "../containers/domain.hpp"
 #include "../kernels/boundaries.hpp"
+#include "../kernels/boundary_config.hpp"
+#include "../kernels/field_boundaries.hpp"
 #include "../kernels/pusher.hpp"
-#include "../pgen/test_push/pgen.hpp"
+#include "../kernels/range.hpp"
+#include "../kernels/compact.hpp"
+#include "../io/hdf5_writer.hpp"
+#include "../pgen/periodic_2d_box/pgen.hpp"
 
 namespace hpic {
 namespace simulation {
@@ -23,34 +28,45 @@ void run(const Parameters& params)
     const npart_t npart = params.get<npart_t>("particles.npart", nmax);
     const real_t mass = params.get<real_t>("particles.mass");
     const real_t charge = params.get<real_t>("particles.charge");
-
     Domain<D> domain(
         nmax, npart, mass, charge, ncells, extent, origin
     );
 
-    pgen::init_fields(domain, params);
-    pgen::init_particles(domain, params);
+    const auto particle_boundary = boundary_config::particles<D>(params);
+    const auto field_boundary = boundary_config::fields<D>(params);
 
-    std::array<particle_boundaries, 6> particle_boundary {
-        absorb, absorb, absorb, absorb, absorb, absorb
-    };
-    boundaries::Boundaries<D> boundaries(particle_boundary);
-    pusher::Pusher<D> pusher(
-        dt,
-        domain.particles,
-        domain.fields,
-        boundaries,
-        domain.mesh.cells()
-    );
+    pgen::init_fields(domain, params);
+    field_boundary::apply(domain.fields, domain.mesh, field_boundary);
+    auto initializer = pgen::init_particles(domain, params);
+    RangeActivePrtls init_range(0, domain.particles.npart);
+    Kokkos::parallel_for("init_particles", init_range, initializer);
+    Kokkos::fence();
+
+    io::Writer<D> writer(params);
+    writer.write(0, 0.0, domain);
+
+    boundaries::Boundaries<D> boundaries(
+        domain.particles, particle_boundary, domain.mesh.cells());
 
     for (int step = 0; step < nsteps; ++step) {
-        pusher.push(pusher::prediction);
+        RangeActivePrtls range(0, domain.particles.npart);
+        field_boundary::apply(domain.fields, domain.mesh, field_boundary);
+        pusher::Pusher<D> formal_pusher(
+            dt, domain.particles, domain.fields, pusher::formal);
+        Kokkos::parallel_for("push_and_boundary", range,
+            KOKKOS_LAMBDA(const npart_t p) {
+                formal_pusher(p);
+                boundaries(p);
+            });
+        Kokkos::fence();
 
-        // Update electromagnetic fields here.
-        update_fields(domain, params, step);
-
-        pusher.push(pusher::formal);
+        CompactParticles<D> compact(domain.particles);
+        Kokkos::parallel_for("compact_particles", range, compact);
+        Kokkos::fence();
+        domain.particles.npart = compact.count();
+        compact.copy_back();
         pgen::poststep(domain, params, step);
+        writer.write(step + 1, (step + 1) * dt, domain);
     }
 }
 

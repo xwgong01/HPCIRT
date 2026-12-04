@@ -3,6 +3,7 @@
 
 #include <Kokkos_Core.hpp>
 #include <array>
+#include <cmath>
 #include "../containers/particles.hpp"
 
 namespace hpic {
@@ -11,64 +12,50 @@ namespace boundaries {
 template <Dimension D>
 class Boundaries {
     public:
-    std::array<particle_boundaries, 6> particle;
-
     explicit Boundaries(
-        const std::array<particle_boundaries, 6>& particle
+        Particles<D>& particles,
+        const std::array<particle_boundaries, 6>& particle,
+        const std::vector<int>& ncells
     ):
-        particle {particle}
+        particles {particles},
+        particle {particle},
+        n1 {ncells[0]},
+        n2 {D >= Dim::_2D ? ncells[1] : 0},
+        n3 {D == Dim::_3D ? ncells[2] : 0}
     {}
 
-    void apply(Particles<D>& particles, const std::vector<int>& ncells) const
+    KOKKOS_FUNCTION
+    void operator()(const npart_t p) const
     {
-        auto tag = particles.tag;
-        auto i1 = particles.i1;
-        auto di1 = particles.di1;
-        auto u1 = particles.u1;
-        const npart_t npart = particles.npart;
-        const auto boundary = particle;
-        const int n1 = ncells[0];
+        if (particles.tag(p) == dead) {
+            return;
+        }
 
         if constexpr(D == Dim::_1D){
-            Kokkos::parallel_for("particle_boundary", npart,
-                KOKKOS_LAMBDA(const npart_t p) {
-                    apply_one(tag(p), i1(p), di1(p), u1(p), n1,
-                        boundary[0], boundary[1]);
-                });
+            apply_one(particles.tag(p), particles.i1(p), particles.di1(p),
+                particles.u1(p), n1, particle[0], particle[1]);
         } else if constexpr(D == Dim::_2D){
-            auto i2 = particles.i2;
-            auto di2 = particles.di2;
-            auto u2 = particles.u2;
-            const int n2 = ncells[1];
-            Kokkos::parallel_for("particle_boundary", npart,
-                KOKKOS_LAMBDA(const npart_t p) {
-                    apply_one(tag(p), i1(p), di1(p), u1(p), n1,
-                        boundary[0], boundary[1]);
-                    apply_one(tag(p), i2(p), di2(p), u2(p), n2,
-                        boundary[2], boundary[3]);
-                });
+            apply_one(particles.tag(p), particles.i1(p), particles.di1(p),
+                particles.u1(p), n1, particle[0], particle[1]);
+            apply_one(particles.tag(p), particles.i2(p), particles.di2(p),
+                particles.u2(p), n2, particle[2], particle[3]);
         } else {
-            auto i2 = particles.i2;
-            auto i3 = particles.i3;
-            auto di2 = particles.di2;
-            auto di3 = particles.di3;
-            auto u2 = particles.u2;
-            auto u3 = particles.u3;
-            const int n2 = ncells[1];
-            const int n3 = ncells[2];
-            Kokkos::parallel_for("particle_boundary", npart,
-                KOKKOS_LAMBDA(const npart_t p) {
-                    apply_one(tag(p), i1(p), di1(p), u1(p), n1,
-                        boundary[0], boundary[1]);
-                    apply_one(tag(p), i2(p), di2(p), u2(p), n2,
-                        boundary[2], boundary[3]);
-                    apply_one(tag(p), i3(p), di3(p), u3(p), n3,
-                        boundary[4], boundary[5]);
-                });
+            apply_one(particles.tag(p), particles.i1(p), particles.di1(p),
+                particles.u1(p), n1, particle[0], particle[1]);
+            apply_one(particles.tag(p), particles.i2(p), particles.di2(p),
+                particles.u2(p), n2, particle[2], particle[3]);
+            apply_one(particles.tag(p), particles.i3(p), particles.di3(p),
+                particles.u3(p), n3, particle[4], particle[5]);
         }
     }
 
     private:
+    Particles<D>& particles;
+    std::array<particle_boundaries, 6> particle;
+    int n1;
+    int n2;
+    int n3;
+
     KOKKOS_INLINE_FUNCTION
     static void apply_one(
         particle_tags& tag,
@@ -81,6 +68,17 @@ class Boundaries {
     )
     {
         if (tag == dead) {
+            return;
+        }
+
+        if (lower == periodic_particle || upper == periodic_particle) {
+            real_t x = i + di;
+            x -= floor(x / static_cast<real_t>(ncell)) * ncell;
+            if (x < 0.0) {
+                x += ncell;
+            }
+            i = static_cast<real_t>(static_cast<int>(x));
+            di = x - i;
             return;
         }
 

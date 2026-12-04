@@ -15,49 +15,49 @@ void init_fields(Domain<D>& domain, const Parameters&)
 }
 
 template <Dimension D>
-void init_particles(Domain<D>& domain, const Parameters&)
-{
-    const npart_t npart = domain.particles.npart;
-    auto tag = domain.particles.tag;
-    auto u1 = domain.particles.u1;
-    auto u2 = domain.particles.u2;
-    auto u3 = domain.particles.u3;
+struct ParticleInitializer {
+    array_t<particle_tags*> tag;
+    array_t<real_t*> i1, i2, i3;
+    array_t<real_t*> di1, di2, di3;
+    array_t<real_t*> u1, u2, u3;
 
-    Kokkos::parallel_for("init_particles", npart, KOKKOS_LAMBDA(const npart_t p) {
+    explicit ParticleInitializer(Domain<D>& domain):
+        tag {domain.particles.tag},
+        i1 {domain.particles.i1},
+        i2 {domain.particles.i2},
+        i3 {domain.particles.i3},
+        di1 {domain.particles.di1},
+        di2 {domain.particles.di2},
+        di3 {domain.particles.di3},
+        u1 {domain.particles.u1},
+        u2 {domain.particles.u2},
+        u3 {domain.particles.u3}
+    {}
+
+    KOKKOS_FUNCTION
+    void operator()(const npart_t p) const
+    {
         tag(p) = alive;
         u1(p) = 0.0;
         u2(p) = 0.0;
         u3(p) = 0.0;
-    });
-
-    if constexpr(D == Dim::_1D){
-        auto i1 = domain.particles.i1;
-        auto di1 = domain.particles.di1;
-        Kokkos::parallel_for("init_position", npart, KOKKOS_LAMBDA(const npart_t p) {
-            i1(p) = 0.0;
-            di1(p) = 0.0;
-        });
-    } else if constexpr(D == Dim::_2D){
-        auto i1 = domain.particles.i1;
-        auto i2 = domain.particles.i2;
-        auto di1 = domain.particles.di1;
-        auto di2 = domain.particles.di2;
-        Kokkos::parallel_for("init_position", npart, KOKKOS_LAMBDA(const npart_t p) {
-            i1(p) = 0.0; i2(p) = 0.0;
-            di1(p) = 0.0; di2(p) = 0.0;
-        });
-    } else {
-        auto i1 = domain.particles.i1;
-        auto i2 = domain.particles.i2;
-        auto i3 = domain.particles.i3;
-        auto di1 = domain.particles.di1;
-        auto di2 = domain.particles.di2;
-        auto di3 = domain.particles.di3;
-        Kokkos::parallel_for("init_position", npart, KOKKOS_LAMBDA(const npart_t p) {
-            i1(p) = 0.0; i2(p) = 0.0; i3(p) = 0.0;
-            di1(p) = 0.0; di2(p) = 0.0; di3(p) = 0.0;
-        });
+        i1(p) = 0.0;
+        di1(p) = 0.0;
+        if constexpr(D == Dim::_2D || D == Dim::_3D){
+            i2(p) = 0.0;
+            di2(p) = 0.0;
+        }
+        if constexpr(D == Dim::_3D){
+            i3(p) = 0.0;
+            di3(p) = 0.0;
+        }
     }
+};
+
+template <Dimension D>
+ParticleInitializer<D> init_particles(Domain<D>& domain, const Parameters&)
+{
+    return ParticleInitializer<D>(domain);
 }
 
 template <Dimension D>

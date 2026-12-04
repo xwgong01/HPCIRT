@@ -41,6 +41,10 @@ class Parameters {
             return read_array<int>(*node, path);
         } else if constexpr(std::is_same_v<T, std::vector<real_t>>) {
             return read_array<real_t>(*node, path);
+        } else if constexpr(std::is_same_v<T, std::vector<std::string>>) {
+            return read_array<std::string>(*node, path);
+        } else if constexpr(std::is_same_v<T, std::vector<std::vector<std::string>>>) {
+            return read_nested_string_array(*node, path);
         } else {
             auto value = node->value<T>();
             if (!value) {
@@ -78,6 +82,36 @@ class Parameters {
                 throw std::runtime_error("invalid array parameter: " + path);
             }
             values.push_back(*value);
+        }
+        return values;
+    }
+
+    std::vector<std::vector<std::string>> read_nested_string_array(
+        const toml::node& node,
+        const std::string& path
+    ) const
+    {
+        const auto* array = node.as_array();
+        if (array == nullptr) {
+            throw std::runtime_error("parameter is not an array: " + path);
+        }
+
+        std::vector<std::vector<std::string>> values;
+        for (const auto& row_node : *array) {
+            const auto* row = row_node.as_array();
+            if (row == nullptr) {
+                throw std::runtime_error("invalid nested array parameter: " + path);
+            }
+
+            std::vector<std::string> row_values;
+            for (const auto& item : *row) {
+                auto value = item.value<std::string>();
+                if (!value) {
+                    throw std::runtime_error("invalid nested array parameter: " + path);
+                }
+                row_values.push_back(*value);
+            }
+            values.push_back(row_values);
         }
         return values;
     }

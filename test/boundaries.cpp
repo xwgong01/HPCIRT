@@ -25,9 +25,9 @@ int main(int argc, char** argv)
         Kokkos::deep_copy(particles.u1, u1);
 
         boundaries::Boundaries<Dim::_1D> boundary(
-            {reflect, absorb, absorb, absorb, absorb, absorb}
+            particles, {reflect, absorb, absorb, absorb, absorb, absorb}, {3}
         );
-        boundary.apply(particles, {3});
+        boundary(0);
         Kokkos::fence();
 
         tag = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), particles.tag);

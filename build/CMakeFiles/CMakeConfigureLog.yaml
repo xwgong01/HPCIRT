@@ -1744,3 +1744,477 @@ events:
         - "/usr/pkg"
         - "/opt"
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/Internal/CheckSourceCompiles.cmake:104 (try_compile)"
+      - "/usr/share/cmake/Modules/CheckCXXSourceCompiles.cmake:103 (cmake_check_source_compiles)"
+      - "/usr/share/cmake/Modules/FindThreads.cmake:162 (check_cxx_source_compiles)"
+      - "/usr/share/cmake/Modules/FindThreads.cmake:226 (_threads_check_libc)"
+      - "/usr/lib64/cmake/hdf5/hdf5-config.cmake:131 (find_package)"
+      - "/usr/share/cmake/Modules/FindHDF5.cmake:678 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    directories:
+      source: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA"
+      binary: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_476b6/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_476b6.dir/build.make CMakeFiles/cmTC_476b6.dir/build
+        gmake[1]: Entering directory '/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA'
+        Building CXX object CMakeFiles/cmTC_476b6.dir/src.cxx.o
+        /usr/bin/c++ -DCMAKE_HAVE_LIBC_PTHREAD  -std=gnu++17 -o CMakeFiles/cmTC_476b6.dir/src.cxx.o -c /home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA/src.cxx
+        Linking CXX executable cmTC_476b6
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_476b6.dir/link.txt --verbose=1
+        /usr/bin/c++ CMakeFiles/cmTC_476b6.dir/src.cxx.o -o cmTC_476b6
+        gmake[1]: Leaving directory '/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/CMakeScratch/TryCompile-X3SKFA'
+        
+      exitCode: 0
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindHDF5.cmake:678 (find_package)"
+      - "CMakeLists.txt:8 (find_package)"
+    name: "HDF5"
+    components:
+      -
+        name: "C"
+        required: true
+        found: false
+    configs:
+      -
+        filename: "HDF5.cps"
+        kind: "cps"
+      -
+        filename: "hdf5.cps"
+        kind: "cps"
+      -
+        filename: "HDF5Config.cmake"
+        kind: "cmake"
+      -
+        filename: "hdf5-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "optional"
+      quiet: true
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "HDF5"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Documents/Observatoire/M2/HPC/build/CMakeFiles/pkgRedirects/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/.local/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/xingwei/miniconda3/condabin/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/hdf5-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/lib64/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/lib64/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/lib/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/lib/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/cps/HDF5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/cps/hdf5.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/lib64/cmake/hdf5/HDF5Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+    found:
+      path: "/usr/lib64/cmake/hdf5/hdf5-config.cmake"
+      mode: "config"
+      version: "1.14.6"
+    search_context:
+      ENV{PATH}:
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables"
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables"
+        - "/home/xingwei/miniconda3/bin"
+        - "/home/xingwei/miniconda3/condabin"
+        - "/home/xingwei/.local/bin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindHDF5.cmake:981 (find_program)"
+      - "CMakeLists.txt:8 (find_package)"
+    mode: "program"
+    variable: "HDF5_DIFF_EXECUTABLE"
+    description: "HDF5 file differencing tool."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "h5diff"
+    candidate_directories:
+      - "/home/xingwei/.local/bin/bin/"
+      - "/home/xingwei/.local/bin/Bin/"
+      - "/home/xingwei/.local/bin/"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/bin/"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/Bin/"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/"
+      - "/home/xingwei/miniconda3/bin/bin/"
+      - "/home/xingwei/miniconda3/bin/Bin/"
+      - "/home/xingwei/miniconda3/bin/"
+      - "/home/xingwei/miniconda3/condabin/bin/"
+      - "/home/xingwei/miniconda3/condabin/Bin/"
+      - "/home/xingwei/miniconda3/condabin/"
+      - "/usr/local/bin/bin/"
+      - "/usr/local/bin/Bin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/bin/"
+      - "/usr/bin/Bin/"
+      - "/usr/bin/"
+      - "/bin/bin/"
+      - "/bin/Bin/"
+      - "/bin/"
+      - "/usr/local/bin/bin/"
+      - "/usr/local/bin/Bin/"
+      - "/usr/local/bin/"
+      - "/usr/local/sbin/bin/"
+      - "/usr/local/sbin/Bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/local/Bin/"
+      - "/usr/local/"
+      - "/usr/bin/bin/"
+      - "/usr/bin/Bin/"
+      - "/usr/bin/"
+      - "/usr/sbin/bin/"
+      - "/usr/sbin/Bin/"
+      - "/usr/sbin/"
+      - "/usr/bin/"
+      - "/usr/Bin/"
+      - "/usr/"
+      - "/bin/bin/"
+      - "/bin/Bin/"
+      - "/bin/"
+      - "/sbin/bin/"
+      - "/sbin/Bin/"
+      - "/sbin/"
+      - "/usr/X11R6/bin/bin/"
+      - "/usr/X11R6/bin/Bin/"
+      - "/usr/X11R6/bin/"
+      - "/usr/X11R6/sbin/bin/"
+      - "/usr/X11R6/sbin/Bin/"
+      - "/usr/X11R6/sbin/"
+      - "/usr/X11R6/bin/"
+      - "/usr/X11R6/Bin/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/bin/bin/"
+      - "/usr/pkg/bin/Bin/"
+      - "/usr/pkg/bin/"
+      - "/usr/pkg/sbin/bin/"
+      - "/usr/pkg/sbin/Bin/"
+      - "/usr/pkg/sbin/"
+      - "/usr/pkg/bin/"
+      - "/usr/pkg/Bin/"
+      - "/usr/pkg/"
+      - "/opt/bin/bin/"
+      - "/opt/bin/Bin/"
+      - "/opt/bin/"
+      - "/opt/sbin/bin/"
+      - "/opt/sbin/Bin/"
+      - "/opt/sbin/"
+      - "/opt/bin/"
+      - "/opt/Bin/"
+      - "/opt/"
+    searched_directories:
+      - "/home/xingwei/.local/bin/bin/h5diff"
+      - "/home/xingwei/.local/bin/Bin/h5diff"
+      - "/home/xingwei/.local/bin/h5diff"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/bin/h5diff"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/Bin/h5diff"
+      - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables/h5diff"
+      - "/home/xingwei/miniconda3/bin/bin/h5diff"
+      - "/home/xingwei/miniconda3/bin/Bin/h5diff"
+      - "/home/xingwei/miniconda3/bin/h5diff"
+      - "/home/xingwei/miniconda3/condabin/bin/h5diff"
+      - "/home/xingwei/miniconda3/condabin/Bin/h5diff"
+      - "/home/xingwei/miniconda3/condabin/h5diff"
+      - "/usr/local/bin/bin/h5diff"
+      - "/usr/local/bin/Bin/h5diff"
+      - "/usr/local/bin/h5diff"
+      - "/usr/bin/bin/h5diff"
+      - "/usr/bin/Bin/h5diff"
+    found: "/usr/bin/h5diff"
+    search_context:
+      ENV{PATH}:
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables"
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/.local/bin"
+        - "/home/xingwei/Applications/Wolfram/Wolfram/14.3/Executables"
+        - "/home/xingwei/miniconda3/bin"
+        - "/home/xingwei/miniconda3/condabin"
+        - "/home/xingwei/.local/bin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/bin"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+...

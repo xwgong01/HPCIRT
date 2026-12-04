@@ -204,6 +204,45 @@ simulation/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/simulation.dir/build.make CMakeFiles/simulation.dir/build
 .PHONY : simulation/fast
 
+#=============================================================================
+# Target rules for targets named data_writer_test
+
+# Build rule for target.
+data_writer_test: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 data_writer_test
+.PHONY : data_writer_test
+
+# fast build rule for target.
+data_writer_test/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/data_writer_test.dir/build.make CMakeFiles/data_writer_test.dir/build
+.PHONY : data_writer_test/fast
+
+#=============================================================================
+# Target rules for targets named periodic_box_test
+
+# Build rule for target.
+periodic_box_test: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 periodic_box_test
+.PHONY : periodic_box_test
+
+# fast build rule for target.
+periodic_box_test/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/periodic_box_test.dir/build.make CMakeFiles/periodic_box_test.dir/build
+.PHONY : periodic_box_test/fast
+
+#=============================================================================
+# Target rules for targets named deposition_test
+
+# Build rule for target.
+deposition_test: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 deposition_test
+.PHONY : deposition_test
+
+# fast build rule for target.
+deposition_test/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/deposition_test.dir/build.make CMakeFiles/deposition_test.dir/build
+.PHONY : deposition_test/fast
+
 simulation/simulation.o: simulation/simulation.cpp.o
 .PHONY : simulation/simulation.o
 
@@ -276,6 +315,54 @@ test/boundaries.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/boundaries_test.dir/build.make CMakeFiles/boundaries_test.dir/test/boundaries.cpp.s
 .PHONY : test/boundaries.cpp.s
 
+test/data_writer.o: test/data_writer.cpp.o
+.PHONY : test/data_writer.o
+
+# target to build an object file
+test/data_writer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/data_writer_test.dir/build.make CMakeFiles/data_writer_test.dir/test/data_writer.cpp.o
+.PHONY : test/data_writer.cpp.o
+
+test/data_writer.i: test/data_writer.cpp.i
+.PHONY : test/data_writer.i
+
+# target to preprocess a source file
+test/data_writer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/data_writer_test.dir/build.make CMakeFiles/data_writer_test.dir/test/data_writer.cpp.i
+.PHONY : test/data_writer.cpp.i
+
+test/data_writer.s: test/data_writer.cpp.s
+.PHONY : test/data_writer.s
+
+# target to generate assembly for a file
+test/data_writer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/data_writer_test.dir/build.make CMakeFiles/data_writer_test.dir/test/data_writer.cpp.s
+.PHONY : test/data_writer.cpp.s
+
+test/deposition.o: test/deposition.cpp.o
+.PHONY : test/deposition.o
+
+# target to build an object file
+test/deposition.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/deposition_test.dir/build.make CMakeFiles/deposition_test.dir/test/deposition.cpp.o
+.PHONY : test/deposition.cpp.o
+
+test/deposition.i: test/deposition.cpp.i
+.PHONY : test/deposition.i
+
+# target to preprocess a source file
+test/deposition.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/deposition_test.dir/build.make CMakeFiles/deposition_test.dir/test/deposition.cpp.i
+.PHONY : test/deposition.cpp.i
+
+test/deposition.s: test/deposition.cpp.s
+.PHONY : test/deposition.s
+
+# target to generate assembly for a file
+test/deposition.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/deposition_test.dir/build.make CMakeFiles/deposition_test.dir/test/deposition.cpp.s
+.PHONY : test/deposition.cpp.s
+
 test/domain.o: test/domain.cpp.o
 .PHONY : test/domain.o
 
@@ -324,6 +411,30 @@ test/interpolate.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/interpolate_test.dir/build.make CMakeFiles/interpolate_test.dir/test/interpolate.cpp.s
 .PHONY : test/interpolate.cpp.s
 
+test/periodic_box.o: test/periodic_box.cpp.o
+.PHONY : test/periodic_box.o
+
+# target to build an object file
+test/periodic_box.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/periodic_box_test.dir/build.make CMakeFiles/periodic_box_test.dir/test/periodic_box.cpp.o
+.PHONY : test/periodic_box.cpp.o
+
+test/periodic_box.i: test/periodic_box.cpp.i
+.PHONY : test/periodic_box.i
+
+# target to preprocess a source file
+test/periodic_box.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/periodic_box_test.dir/build.make CMakeFiles/periodic_box_test.dir/test/periodic_box.cpp.i
+.PHONY : test/periodic_box.cpp.i
+
+test/periodic_box.s: test/periodic_box.cpp.s
+.PHONY : test/periodic_box.s
+
+# target to generate assembly for a file
+test/periodic_box.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/periodic_box_test.dir/build.make CMakeFiles/periodic_box_test.dir/test/periodic_box.cpp.s
+.PHONY : test/periodic_box.cpp.s
+
 test/pusher.o: test/pusher.cpp.o
 .PHONY : test/pusher.o
 
@@ -359,8 +470,11 @@ help:
 	@echo "... test"
 	@echo "... array_t_test"
 	@echo "... boundaries_test"
+	@echo "... data_writer_test"
+	@echo "... deposition_test"
 	@echo "... domain_test"
 	@echo "... interpolate_test"
+	@echo "... periodic_box_test"
 	@echo "... pusher_test"
 	@echo "... simulation"
 	@echo "... simulation/simulation.o"
@@ -372,12 +486,21 @@ help:
 	@echo "... test/boundaries.o"
 	@echo "... test/boundaries.i"
 	@echo "... test/boundaries.s"
+	@echo "... test/data_writer.o"
+	@echo "... test/data_writer.i"
+	@echo "... test/data_writer.s"
+	@echo "... test/deposition.o"
+	@echo "... test/deposition.i"
+	@echo "... test/deposition.s"
 	@echo "... test/domain.o"
 	@echo "... test/domain.i"
 	@echo "... test/domain.s"
 	@echo "... test/interpolate.o"
 	@echo "... test/interpolate.i"
 	@echo "... test/interpolate.s"
+	@echo "... test/periodic_box.o"
+	@echo "... test/periodic_box.i"
+	@echo "... test/periodic_box.s"
 	@echo "... test/pusher.o"
 	@echo "... test/pusher.i"
 	@echo "... test/pusher.s"

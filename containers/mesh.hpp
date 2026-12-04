@@ -4,6 +4,7 @@
 #include <Kokkos_Core.hpp>
 #include <array>
 #include <cassert>
+#include <vector>
 #include "enum.hpp"
 
 namespace hpic {
@@ -35,6 +36,14 @@ struct Mesh {
 
     const std::vector<int>& cells() const { return ncells; }
     const std::vector<int>& ghosts() const { return nghost; }
+    const std::vector<real_t>& extents() const { return extent; }
+    const std::vector<real_t>& origins() const { return origin; }
+
+    real_t cell_width(std::size_t axis) const
+    {
+        assert(axis < ncells.size());
+        return extent[axis] / static_cast<real_t>(ncells[axis]);
+    }
 
 
 

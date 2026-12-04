@@ -1,12 +1,27 @@
 [simulation]
-resolution = [8, 8]
+resolution = [32, 32]
 extent = [1.0, 1.0]
 origin = [0.0, 0.0]
-dt = 0.01
-nsteps = 2
+dt = 0.1
+nsteps = 10000
 
 [particles]
-nmax = 16
-npart = 16
+nmax = 10
+npart = 1
 mass = 1.0
 charge = 1.0
+
+[pgen]
+Ex = 0.01
+B0 = 0.1
+
+[boundary]
+particle = [["periodic", "periodic"], ["periodic", "periodic"]]
+field = [["periodic", "periodic"], ["periodic", "periodic"]]
+
+[output]
+directory = "output_periodic_2d"
+every = 10
+save_initial = true
+include_ghost = false
+output = ["E", "B", "position", "momentum"]

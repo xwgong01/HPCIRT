@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Kokkos REQUIRED CONFIG)
+find_package(HDF5 REQUIRED COMPONENTS C)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -35,8 +36,45 @@ target_include_directories(boundaries_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} $
 target_link_libraries(boundaries_test PRIVATE Kokkos::kokkos)
 
 add_executable(simulation simulation/simulation.cpp)
-target_include_directories(simulation PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/global)
-target_link_libraries(simulation PRIVATE Kokkos::kokkos tomlplusplus::tomlplusplus)
+target_include_directories(simulation PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/global
+    ${HDF5_INCLUDE_DIRS}
+)
+target_link_libraries(simulation PRIVATE
+    Kokkos::kokkos
+    tomlplusplus::tomlplusplus
+    ${HDF5_LIBRARIES}
+)
+
+add_executable(data_writer_test test/data_writer.cpp)
+target_include_directories(data_writer_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/global
+    ${HDF5_INCLUDE_DIRS}
+)
+target_link_libraries(data_writer_test PRIVATE
+    Kokkos::kokkos
+    tomlplusplus::tomlplusplus
+    ${HDF5_LIBRARIES}
+)
+
+add_executable(periodic_box_test test/periodic_box.cpp)
+target_include_directories(periodic_box_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/global
+)
+target_link_libraries(periodic_box_test PRIVATE
+    Kokkos::kokkos
+    tomlplusplus::tomlplusplus
+)
+
+add_executable(deposition_test test/deposition.cpp)
+target_include_directories(deposition_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/global
+)
+target_link_libraries(deposition_test PRIVATE Kokkos::kokkos)
 
 enable_testing()
 add_test(NAME array_t_test COMMAND array_t_test)
@@ -44,3 +82,6 @@ add_test(NAME domain_test COMMAND domain_test)
 add_test(NAME pusher_test COMMAND pusher_test)
 add_test(NAME interpolate_test COMMAND interpolate_test)
 add_test(NAME boundaries_test COMMAND boundaries_test)
+add_test(NAME data_writer_test COMMAND data_writer_test)
+add_test(NAME periodic_box_test COMMAND periodic_box_test)
+add_test(NAME deposition_test COMMAND deposition_test)

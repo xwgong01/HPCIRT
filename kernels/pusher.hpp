@@ -6,7 +6,6 @@
 #include <array>
 #include "../containers/particles.hpp"
 #include "../containers/fields.hpp"
-#include "boundaries.hpp"
 #include "shape.hpp"
 
 namespace hpic {
@@ -18,43 +17,58 @@ template <Dimension D>
 class Pusher {
     public:
     Pusher(real_t dt, Particles<D>& particles, Fields<D>& fields,
-        boundaries::Boundaries<D>& boundaries, const std::vector<int>& ncells):
+        push_mode mode):
         dt {dt},
         particles {particles},
         fields {fields},
-        boundaries {boundaries},
-        ncells {ncells}
+        mode {mode}
     {}
 
-    void push(push_mode mode)
+    KOKKOS_FUNCTION
+    void operator()(const npart_t p) const
     {
+        if (particles.tag(p) == dead) {
+            return;
+        }
+
+        if (mode == formal) {
+            particles.u1_prev(p) = particles.u1(p);
+            particles.u2_prev(p) = particles.u2(p);
+            particles.u3_prev(p) = particles.u3(p);
+        }
+
         auto u1 = particles.u1;
         auto u2 = particles.u2;
         auto u3 = particles.u3;
-        const npart_t npart = particles.npart;
         const real_t q_m = particles.charge / particles.mass;
 
         if constexpr(D == Dim::_1D){
             auto i1 = particles.i1;
             auto di1 = particles.di1;
             auto EB = fields.EB;
-            Kokkos::parallel_for("push", npart, KOKKOS_LAMBDA(const npart_t p) {
-                auto field = getInterpolatedFields<1>(p, EB, i1, di1, 1);
-                update(u1(p), u2(p), u3(p), field, q_m, dt);
-                updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
-            });
+            if (mode == formal) {
+                particles.i1_prev(p) = i1(p);
+                particles.di1_prev(p) = di1(p);
+            }
+            auto field = getInterpolatedFields<1>(p, EB, i1, di1, 1);
+            update(u1(p), u2(p), u3(p), field, q_m, dt);
+            updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
         } else if constexpr(D == Dim::_2D){
             auto i1 = particles.i1;
             auto i2 = particles.i2;
             auto di1 = particles.di1;
             auto di2 = particles.di2;
             auto EB = fields.EB;
-            Kokkos::parallel_for("push", npart, KOKKOS_LAMBDA(const npart_t p) {
-                auto field = getInterpolatedFields<1>(p, EB, i1, i2, di1, di2, 1);
-                update(u1(p), u2(p), u3(p), field, q_m, dt);
-                updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
-                updatePosition(i2(p), di2(p), u2(p), u1(p), u3(p), dt);
-            });
+            if (mode == formal) {
+                particles.i1_prev(p) = i1(p);
+                particles.i2_prev(p) = i2(p);
+                particles.di1_prev(p) = di1(p);
+                particles.di2_prev(p) = di2(p);
+            }
+            auto field = getInterpolatedFields<1>(p, EB, i1, i2, di1, di2, 1);
+            update(u1(p), u2(p), u3(p), field, q_m, dt);
+            updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
+            updatePosition(i2(p), di2(p), u2(p), u1(p), u3(p), dt);
         } else {
             auto i1 = particles.i1;
             auto i2 = particles.i2;
@@ -63,20 +77,19 @@ class Pusher {
             auto di2 = particles.di2;
             auto di3 = particles.di3;
             auto EB = fields.EB;
-            Kokkos::parallel_for("push", npart, KOKKOS_LAMBDA(const npart_t p) {
-                auto field = getInterpolatedFields<1>(p, EB, i1, i2, i3, di1, di2, di3, 1);
-                update(u1(p), u2(p), u3(p), field, q_m, dt);
-                updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
-                updatePosition(i2(p), di2(p), u2(p), u1(p), u3(p), dt);
-                updatePosition(i3(p), di3(p), u3(p), u1(p), u2(p), dt);
-            });
-        }
-        Kokkos::fence();
-        if (mode == prediction) {
-            savePrevious();
-        }
-        if (mode == formal) {
-            boundaries.apply(particles, ncells);
+            if (mode == formal) {
+                particles.i1_prev(p) = i1(p);
+                particles.i2_prev(p) = i2(p);
+                particles.i3_prev(p) = i3(p);
+                particles.di1_prev(p) = di1(p);
+                particles.di2_prev(p) = di2(p);
+                particles.di3_prev(p) = di3(p);
+            }
+            auto field = getInterpolatedFields<1>(p, EB, i1, i2, i3, di1, di2, di3, 1);
+            update(u1(p), u2(p), u3(p), field, q_m, dt);
+            updatePosition(i1(p), di1(p), u1(p), u2(p), u3(p), dt);
+            updatePosition(i2(p), di2(p), u2(p), u1(p), u3(p), dt);
+            updatePosition(i3(p), di3(p), u3(p), u1(p), u2(p), dt);
         }
     }
 
@@ -84,31 +97,7 @@ class Pusher {
     real_t dt;
     Particles<D>& particles;
     Fields<D>& fields;
-    boundaries::Boundaries<D>& boundaries;
-    const std::vector<int>& ncells;
-
-    void savePrevious()
-    {
-        Kokkos::deep_copy(particles.u1_prev, particles.u1);
-        Kokkos::deep_copy(particles.u2_prev, particles.u2);
-        Kokkos::deep_copy(particles.u3_prev, particles.u3);
-        if constexpr(D == Dim::_1D){
-            Kokkos::deep_copy(particles.i1_prev, particles.i1);
-            Kokkos::deep_copy(particles.di1_prev, particles.di1);
-        } else if constexpr(D == Dim::_2D){
-            Kokkos::deep_copy(particles.i1_prev, particles.i1);
-            Kokkos::deep_copy(particles.i2_prev, particles.i2);
-            Kokkos::deep_copy(particles.di1_prev, particles.di1);
-            Kokkos::deep_copy(particles.di2_prev, particles.di2);
-        } else {
-            Kokkos::deep_copy(particles.i1_prev, particles.i1);
-            Kokkos::deep_copy(particles.i2_prev, particles.i2);
-            Kokkos::deep_copy(particles.i3_prev, particles.i3);
-            Kokkos::deep_copy(particles.di1_prev, particles.di1);
-            Kokkos::deep_copy(particles.di2_prev, particles.di2);
-            Kokkos::deep_copy(particles.di3_prev, particles.di3);
-        }
-    }
+    push_mode mode;
 
     KOKKOS_INLINE_FUNCTION
     static void updatePosition(real_t& i, real_t& di, real_t u,

@@ -10,10 +10,8 @@ set(CMAKE_MAKEFILE_DEPENDS
   "CMakeFiles/4.3.4/CMakeSystem.cmake"
   "CMakeLists.txt"
   "tomlplusplus-populate-prefix/tmp/tomlplusplus-populate-mkdirs.cmake"
-  "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake"
   "/usr/share/cmake/Modules/CMakeGenericSystem.cmake"
   "/usr/share/cmake/Modules/CMakeInitializeConfigs.cmake"
-  "/usr/share/cmake/Modules/CMakeSystem.cmake.in"
   "/usr/share/cmake/Modules/CMakeSystemSpecificInformation.cmake"
   "/usr/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake"
   "/usr/share/cmake/Modules/ExternalProject.cmake"
@@ -38,7 +36,6 @@ set(CMAKE_MAKEFILE_OUTPUTS
 
 # Byproducts of CMake generate step:
 set(CMAKE_MAKEFILE_PRODUCTS
-  "CMakeFiles/4.3.4/CMakeSystem.cmake"
   "tomlplusplus-populate-prefix/tmp/tomlplusplus-populate-mkdirs.cmake"
   "tomlplusplus-populate-prefix/tmp/tomlplusplus-populate-gitclone.cmake"
   "tomlplusplus-populate-prefix/src/tomlplusplus-populate-stamp/tomlplusplus-populate-gitinfo.txt"

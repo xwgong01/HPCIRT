@@ -32,10 +32,7 @@ struct Particles {
         charge {charge}
     {
         tag = array_t<particle_tags*>("tag", nmax);
-        Kokkos::parallel_for("initialize_particle_tags", nmax,
-            KOKKOS_LAMBDA(const npart_t p) {
-                tag(p) = alive;
-            });
+        Kokkos::deep_copy(tag, alive);
         u1 = array_t<real_t*>("u1", nmax);
         u2 = array_t<real_t*>("u2", nmax);
         u3 = array_t<real_t*>("u3", nmax);

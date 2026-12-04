@@ -19,7 +19,8 @@ using Dim = Dimension;
 
 enum particle_boundaries : std::uint8_t {
     absorb,
-    reflect
+    reflect,
+    periodic_particle
 };
 
 enum particle_tags : std::uint8_t {

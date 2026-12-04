@@ -2,6 +2,7 @@
 #include <cassert>
 #include "../containers/fields.hpp"
 #include "../containers/particles.hpp"
+#include "../kernels/boundaries.hpp"
 #include "../kernels/pusher.hpp"
 
 using namespace hpic;
@@ -38,11 +39,11 @@ int main(int argc, char** argv)
         Kokkos::deep_copy(particles.u3, host_u3);
 
         boundaries::Boundaries<Dim::_1D> boundary(
-            {absorb, absorb, absorb, absorb, absorb, absorb}
+            particles, {absorb, absorb, absorb, absorb, absorb, absorb}, {2}
         );
-        pusher::Pusher<Dim::_1D> pusher(0.1, particles, fields, boundary, {2});
-        pusher.push(pusher::prediction);
-        pusher.push(pusher::formal);
+        pusher::Pusher<Dim::_1D> pusher(0.1, particles, fields, pusher::formal);
+        pusher(0);
+        boundary(0);
         Kokkos::fence();
 
         host_u1 = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), particles.u1);
