@@ -18,11 +18,11 @@ class Pusher {
 public:
     explicit Pusher(real_t dt, real_t q_over_m = 1.0);
 
-    void push(const Fields& fields, Particles& particles,
+    void push(Fields& fields, Particles& particles,
               push_mode mode = formal) const;
 
     // Allows the shortest syntax: pusher(fields, particles).
-    void operator()(const Fields& fields, Particles& particles,
+    void operator()(Fields& fields, Particles& particles,
                     push_mode mode = formal) const
     {
         push(fields, particles, mode);

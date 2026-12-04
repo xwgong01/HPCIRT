@@ -1,4 +1,5 @@
 #include "../include/pusher.hpp"
+#include "../include/boundary.hpp"
 
 #include <array>
 #include <cmath>
@@ -13,6 +14,7 @@ std::array<real_t, 6> interpolate(const Fields& fields, real_t x)
     const index_t nx = fields.nx();
     const index_t first = fields.nghost;
     const index_t last = first + nx - 1;
+    const bool has_right_ghost = fields.nghost > 0;
     const real_t grid_x = x + static_cast<real_t>(fields.nghost);
 
     index_t left = first;
@@ -20,13 +22,16 @@ std::array<real_t, 6> interpolate(const Fields& fields, real_t x)
     real_t fraction = 0.0;
 
     if (nx > 1 && grid_x > static_cast<real_t>(first)
-        && grid_x < static_cast<real_t>(last)) {
+        && ((has_right_ghost && grid_x < static_cast<real_t>(last + 1))
+            || (!has_right_ghost && grid_x < static_cast<real_t>(last)))) {
         left = static_cast<index_t>(std::floor(grid_x));
         right = left + 1;
         fraction = grid_x - static_cast<real_t>(left);
     } else if (nx > 1 && grid_x >= static_cast<real_t>(last)) {
         left = last;
-        right = left;
+        right = has_right_ghost && grid_x < static_cast<real_t>(last + 1)
+              ? left + 1 : left;
+        fraction = right == left ? 0.0 : grid_x - static_cast<real_t>(left);
     }
 
     std::array<real_t, 6> field{};
@@ -81,7 +86,7 @@ Pusher::Pusher(real_t dt, real_t q_over_m)
       q_over_m_(q_over_m)
 {}
 
-void Pusher::push(const Fields& fields, Particles& particles, push_mode mode) const
+void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
 {
     if (fields.EB.empty() || fields.nx() == 0) {
         throw std::invalid_argument("cannot push with an empty field array");
@@ -89,6 +94,10 @@ void Pusher::push(const Fields& fields, Particles& particles, push_mode mode) co
     if (particles.npart() > particles.capacity()) {
         throw std::invalid_argument("npart is larger than the particle arrays");
     }
+
+    Boundary boundary(fields.nx());
+    boundary.apply_bcs(fields);
+    boundary.apply_bcs(particles);
 
     const auto number = static_cast<std::ptrdiff_t>(particles.npart());
 
@@ -119,6 +128,8 @@ void Pusher::push(const Fields& fields, Particles& particles, push_mode mode) co
             particles.x[i] = new_x;
         }
     }
+
+    boundary.apply_bcs(particles, mode == predict);
 }
 
 }

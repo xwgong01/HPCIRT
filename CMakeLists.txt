@@ -6,6 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenMP REQUIRED)
 
-add_library(hpic1d src/pusher.cpp)
+add_library(hpic1d src/boundary.cpp src/pusher.cpp)
 target_include_directories(hpic1d PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(hpic1d PUBLIC OpenMP::OpenMP_CXX)
