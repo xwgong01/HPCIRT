@@ -13,12 +13,20 @@ namespace hpic {
 struct Fields {
     std::vector<std::array<real_t, 6>> EB;
     std::vector<std::array<real_t, 6>> EB_b;
+    std::vector<real_t> N;
+    std::vector<real_t> N_b;
+    std::vector<std::array<real_t, 3>> J_p;
+    std::vector<std::array<real_t, 3>> J_p_b;
     index_t nghost = 0;
 
     Fields() = default;
     explicit Fields(index_t nx, index_t ghost = 1)
         : EB(nx + 2 * ghost),
           EB_b(nx + 2 * ghost),
+          N(nx + 2 * ghost),
+          N_b(nx + 2 * ghost),
+          J_p(nx + 2 * ghost),
+          J_p_b(nx + 2 * ghost),
           nghost(ghost)
     {}
 

@@ -16,8 +16,8 @@ void wrap(real_t& x, real_t length)
     }
 }
 
-void periodic_ghosts(std::vector<std::array<real_t, 6>>& EB,
-                     index_t nx, index_t nghost)
+template <typename T>
+void periodic_ghosts(std::vector<T>& field, index_t nx, index_t nghost)
 {
     if (nghost == 0) {
         return;
@@ -29,8 +29,8 @@ void periodic_ghosts(std::vector<std::array<real_t, 6>>& EB,
         const index_t ghost = static_cast<index_t>(g);
         const index_t offset = ghost % nx;
 
-        EB[ghost] = EB[nghost + nx - 1 - offset];
-        EB[nghost + nx + ghost] = EB[nghost + offset];
+        field[ghost] = field[nghost + nx - 1 - offset];
+        field[nghost + nx + ghost] = field[nghost + offset];
     }
 }
 
@@ -47,8 +47,12 @@ void Boundary::apply_bcs(Fields& fields) const
     if (nx_ == 0) {
         return;
     }
-    if (fields.EB_b.size() != fields.EB.size()) {
-        throw std::invalid_argument("EB and EB_b sizes do not match");
+    if (fields.EB_b.size() != fields.EB.size()
+        || fields.N.size() != fields.EB.size()
+        || fields.N_b.size() != fields.EB.size()
+        || fields.J_p.size() != fields.EB.size()
+        || fields.J_p_b.size() != fields.EB.size()) {
+        throw std::invalid_argument("field array sizes do not match");
     }
 
     periodic_ghosts(fields.EB, nx_, fields.nghost);

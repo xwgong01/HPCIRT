@@ -1,5 +1,6 @@
 #include "../include/pusher.hpp"
 #include "../include/boundary.hpp"
+#include "../include/shape.hpp"
 
 #include <array>
 #include <cmath>
@@ -35,9 +36,10 @@ std::array<real_t, 6> interpolate(const Fields& fields, real_t x)
     }
 
     std::array<real_t, 6> field{};
+    const auto weights = shape::first_order(fraction);
     for (index_t k = 0; k < 6; ++k) {
-        field[k] = (1.0 - fraction) * fields.EB[left][k]
-                 + fraction * fields.EB[right][k];
+        field[k] = weights[0] * fields.EB[left][k]
+                 + weights[1] * fields.EB[right][k];
     }
     return field;
 }
