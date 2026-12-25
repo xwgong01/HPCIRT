@@ -21,6 +21,10 @@ public:
     void push(Fields& fields, Particles& particles,
               push_mode mode = formal) const;
 
+    // Predict at x + dt/2, or formally finish the step from x + dt/2.
+    void push_midpoint(Fields& fields, Particles& particles,
+                       push_mode mode = formal) const;
+
     // Allows the shortest syntax: pusher(fields, particles).
     void operator()(Fields& fields, Particles& particles,
                     push_mode mode = formal) const
@@ -30,6 +34,9 @@ public:
 
 private:
     real_t dt_;
+    void push_impl(Fields& fields, Particles& particles,
+                   push_mode mode, bool midpoint,
+                   bool use_buffer_fields) const;
 };
 
 }

@@ -10,13 +10,18 @@
 namespace hpic {
 namespace {
 
-std::array<real_t, 6> interpolate(const Fields& fields, real_t x)
+std::array<real_t, 6> interpolate(const Fields& fields, real_t x,
+                                  bool use_buffer)
 {
     const index_t nx = fields.nx();
     const index_t first = fields.nghost;
     const index_t last = first + nx - 1;
     const bool has_right_ghost = fields.nghost > 0;
-    const real_t grid_x = x + static_cast<real_t>(fields.nghost);
+    real_t periodic_x = std::fmod(x, static_cast<real_t>(nx));
+    if (periodic_x < 0.0) {
+        periodic_x += static_cast<real_t>(nx);
+    }
+    const real_t grid_x = periodic_x + static_cast<real_t>(fields.nghost);
 
     index_t left = first;
     index_t right = first;
@@ -37,9 +42,10 @@ std::array<real_t, 6> interpolate(const Fields& fields, real_t x)
 
     std::array<real_t, 6> field{};
     const auto weights = shape::first_order(fraction);
+    const auto& EB = use_buffer ? fields.EB_b : fields.EB;
     for (index_t k = 0; k < 6; ++k) {
-        field[k] = weights[0] * fields.EB[left][k]
-                 + weights[1] * fields.EB[right][k];
+        field[k] = weights[0] * EB[left][k]
+                 + weights[1] * EB[right][k];
     }
     return field;
 }
@@ -89,6 +95,19 @@ Pusher::Pusher(real_t dt)
 
 void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
 {
+    push_impl(fields, particles, mode, false, false);
+}
+
+void Pusher::push_midpoint(Fields& fields, Particles& particles,
+                           push_mode mode) const
+{
+    push_impl(fields, particles, mode, true, true);
+}
+
+void Pusher::push_impl(Fields& fields, Particles& particles,
+                       push_mode mode, bool midpoint,
+                       bool use_buffer_fields) const
+{
     if (fields.EB.empty() || fields.nx() == 0) {
         throw std::invalid_argument("cannot push with an empty field array");
     }
@@ -110,23 +129,28 @@ void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
 #pragma omp parallel for
     for (std::ptrdiff_t p = 0; p < number; ++p) {
         const index_t i = static_cast<index_t>(p);
-        const real_t x = particles.x[i];
+        const real_t x0 = particles.x[i];
         real_t ux = particles.ux[i];
         real_t uy = particles.uy[i];
         real_t uz = particles.uz[i];
-        const auto field = interpolate(fields, x);
+        const real_t gamma0 = std::sqrt(1.0 + ux * ux + uy * uy + uz * uz);
+        const real_t xmid = midpoint
+            ? x0 + 0.5 * dt_ * ux / gamma0 : x0;
+        const auto field = interpolate(fields, xmid, use_buffer_fields);
 
         boris(ux, uy, uz, field, q_over_m, dt_);
 
         const real_t gamma = std::sqrt(
             1.0 + ux * ux + uy * uy + uz * uz);
-        const real_t new_x = x + dt_ * ux / gamma;
+        const real_t new_x = midpoint
+            ? xmid + 0.5 * dt_ * ux / gamma
+            : x0 + dt_ * ux / gamma;
 
         if (mode == predict) {
             particles.ux_b[i] = ux;
             particles.uy_b[i] = uy;
             particles.uz_b[i] = uz;
-            particles.x_b[i] = new_x;
+            particles.x_b[i] = midpoint ? xmid : new_x;
         } else {
             particles.ux[i] = ux;
             particles.uy[i] = uy;

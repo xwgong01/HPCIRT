@@ -11,6 +11,7 @@ add_library(hpic1d
     src/deposit.cpp
     src/pusher.cpp
     src/shape.cpp
+    src/solver.cpp
 )
 target_include_directories(hpic1d PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(hpic1d PUBLIC OpenMP::OpenMP_CXX)
