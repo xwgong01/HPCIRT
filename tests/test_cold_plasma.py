@@ -74,6 +74,41 @@ class ColdUniformPlasmaTest(unittest.TestCase):
         for density in sim.density():
             self.assertAlmostEqual(density, 1.0, delta=1e-12)
 
+    def test_periodic_counterstreaming_ion_beams_grow_seeded_mode(self):
+        nx = 64
+        mode = 1
+        particles_per_cell_per_beam = 32
+        sim = UserRun(nx, 2 * nx * particles_per_cell_per_beam, 0.005)
+        sim.initialize_counterstream(
+            particles_per_cell_per_beam=particles_per_cell_per_beam,
+            ion_temperature=1e-4,
+            electron_temperature=1.0,
+            drift_ux=0.5,
+            density_perturbation=1e-3,
+            perturbation_mode=mode,
+            seed=10,
+        )
+
+        def mode_amplitude():
+            density = np.asarray(sim.density())
+            return abs(np.fft.rfft(density - density.mean())[mode]) / (nx / 2)
+
+        initial_amplitude = mode_amplitude()
+        initial_state = np.asarray(sim.particles())
+        self.assertEqual(initial_state.shape[0], 2 * nx * particles_per_cell_per_beam)
+        self.assertAlmostEqual(initial_state[0::2, 1].mean(), 0.5, delta=0.01)
+        self.assertAlmostEqual(initial_state[1::2, 1].mean(), -0.5, delta=0.01)
+        self.assertGreater(initial_amplitude, 5e-4)
+
+        sim.run(6000)  # t = 30 in code units; before strong nonlinear saturation.
+
+        final_amplitude = mode_amplitude()
+        self.assertGreater(final_amplitude, 3.0 * initial_amplitude)
+        self.assertTrue(np.all(np.isfinite(sim.density())))
+        self.assertTrue(np.all(np.isfinite(sim.fields())))
+        final_positions = np.asarray(sim.particles())[:, 0]
+        self.assertTrue(np.all((final_positions >= 0.0) & (final_positions < nx)))
+
 
 if __name__ == "__main__":
     unittest.main()

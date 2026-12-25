@@ -179,6 +179,31 @@ public:
         pe_gamma_ = pe_gamma;
     }
 
+    void initialize_counterstream(std::size_t particles_per_cell_per_beam,
+                                  double ion_temperature,
+                                  double electron_temperature,
+                                  double drift_ux,
+                                  double density_perturbation = 0.01,
+                                  std::size_t perturbation_mode = 1,
+                                  double pe_gamma = 5.0 / 3.0,
+                                  std::uint64_t seed = 12345)
+    {
+        if (electron_temperature < 0.0 || pe_gamma <= 0.0) {
+            throw std::invalid_argument("electron temperature and gamma are invalid");
+        }
+        hpic::pgen::counterstreaming_ions(
+            fields_, particles_, particles_per_cell_per_beam,
+            ion_temperature, drift_ux, ion_charge_, ion_mass_,
+            density_perturbation, perturbation_mode, seed);
+        const double initial_ne = ion_charge_;
+        const double pe_k = electron_temperature
+                          / std::pow(initial_ne, pe_gamma);
+        solver_ = hpic::Solver(dt_, 0.0, 0.0, pe_k, pe_gamma);
+        ion_temperature_ = ion_temperature;
+        electron_temperature_ = electron_temperature;
+        pe_gamma_ = pe_gamma;
+    }
+
     double ion_temperature() const { return ion_temperature_; }
     double electron_temperature() const { return electron_temperature_; }
     double pe_gamma() const { return pe_gamma_; }
@@ -280,6 +305,13 @@ PYBIND11_MODULE(_hpic_test, module)
         .def("initialize_maxwellian", &UserRun::initialize_maxwellian,
              py::arg("particles_per_cell"), py::arg("ion_temperature"),
              py::arg("electron_temperature"), py::arg("pe_gamma") = 5.0 / 3.0,
+             py::arg("seed") = 12345)
+        .def("initialize_counterstream", &UserRun::initialize_counterstream,
+             py::arg("particles_per_cell_per_beam"),
+             py::arg("ion_temperature"), py::arg("electron_temperature"),
+             py::arg("drift_ux"), py::arg("density_perturbation") = 0.01,
+             py::arg("perturbation_mode") = 1,
+             py::arg("pe_gamma") = 5.0 / 3.0,
              py::arg("seed") = 12345)
         .def_property_readonly("ion_temperature", &UserRun::ion_temperature)
         .def_property_readonly("electron_temperature", &UserRun::electron_temperature)
