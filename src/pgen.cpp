@@ -8,8 +8,9 @@
 namespace hpic::pgen {
 
 void uniform_cold_plasma(Fields& fields, Particles& particles,
-                         index_t particles_per_cell,
-                         real_t ion_charge, real_t ion_mass)
+                         index_t particles_per_cell, real_t ion_charge,
+                         real_t ion_mass, real_t drift_ux,
+                         real_t drift_uy, real_t drift_uz)
 {
     if (fields.nx() == 0 || particles_per_cell == 0) {
         throw std::invalid_argument("Nx and particles_per_cell must be positive");
@@ -42,14 +43,14 @@ void uniform_cold_plasma(Fields& fields, Particles& particles,
             particles.x[p] = static_cast<real_t>(cell)
                            + (static_cast<real_t>(ppc) + 0.5)
                              / static_cast<real_t>(particles_per_cell);
-            particles.ux[p] = 0.0;
-            particles.uy[p] = 0.0;
-            particles.uz[p] = 0.0;
+            particles.ux[p] = drift_ux;
+            particles.uy[p] = drift_uy;
+            particles.uz[p] = drift_uz;
             particles.w[p] = weight;
             particles.x_b[p] = particles.x[p];
-            particles.ux_b[p] = 0.0;
-            particles.uy_b[p] = 0.0;
-            particles.uz_b[p] = 0.0;
+            particles.ux_b[p] = drift_ux;
+            particles.uy_b[p] = drift_uy;
+            particles.uz_b[p] = drift_uz;
         }
     }
 

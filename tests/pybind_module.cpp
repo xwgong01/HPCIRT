@@ -14,14 +14,16 @@ namespace py = pybind11;
 class ColdPlasmaRun {
 public:
     ColdPlasmaRun(std::size_t nx, std::size_t particles_per_cell, double dt,
-                  double ion_charge, double ion_mass)
+                  double ion_charge, double ion_mass,
+                  double drift_ux, double drift_uy, double drift_uz)
         : fields_(nx, 2),
           particles_(nx * particles_per_cell),
           solver_(dt)
     {
         hpic::pgen::uniform_cold_plasma(fields_, particles_,
                                         particles_per_cell,
-                                        ion_charge, ion_mass);
+                                        ion_charge, ion_mass,
+                                        drift_ux, drift_uy, drift_uz);
     }
 
     void run(std::size_t steps)
@@ -99,9 +101,12 @@ private:
 PYBIND11_MODULE(_hpic_test, module)
 {
     py::class_<ColdPlasmaRun>(module, "ColdPlasmaRun")
-        .def(py::init<std::size_t, std::size_t, double, double, double>(),
+        .def(py::init<std::size_t, std::size_t, double, double, double,
+                      double, double, double>(),
              py::arg("nx"), py::arg("particles_per_cell"), py::arg("dt"),
-             py::arg("ion_charge") = 1.0, py::arg("ion_mass") = 1.0)
+             py::arg("ion_charge") = 1.0, py::arg("ion_mass") = 1.0,
+             py::arg("drift_ux") = 0.0, py::arg("drift_uy") = 0.0,
+             py::arg("drift_uz") = 0.0)
         .def("run", &ColdPlasmaRun::run)
         .def("energy", &ColdPlasmaRun::energy)
         .def("max_speed", &ColdPlasmaRun::max_speed)
