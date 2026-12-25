@@ -162,17 +162,21 @@ public:
                                double ion_temperature,
                                double electron_temperature,
                                double pe_gamma = 5.0 / 3.0,
-                               std::uint64_t seed = 12345)
+                               std::uint64_t seed = 12345,
+                               double drift_ux = 0.0,
+                               double drift_uy = 0.0,
+                               double drift_uz = 0.0)
     {
         if (electron_temperature < 0.0 || pe_gamma <= 0.0) {
             throw std::invalid_argument("electron temperature and gamma are invalid");
         }
         hpic::pgen::uniform_maxwellian_plasma(
             fields_, particles_, particles_per_cell, ion_temperature,
-            ion_charge_, ion_mass_, seed);
+            ion_charge_, ion_mass_, seed, drift_ux, drift_uy, drift_uz);
         const double initial_ne = ion_charge_; // uniform N_i = 1
         const double pe_k = electron_temperature
                           / std::pow(initial_ne, pe_gamma);
+        pe_k_ = pe_k;
         solver_ = hpic::Solver(dt_, 0.0, 0.0, pe_k, pe_gamma);
         ion_temperature_ = ion_temperature;
         electron_temperature_ = electron_temperature;
@@ -198,6 +202,7 @@ public:
         const double initial_ne = ion_charge_;
         const double pe_k = electron_temperature
                           / std::pow(initial_ne, pe_gamma);
+        pe_k_ = pe_k;
         solver_ = hpic::Solver(dt_, 0.0, 0.0, pe_k, pe_gamma);
         ion_temperature_ = ion_temperature;
         electron_temperature_ = electron_temperature;
@@ -251,15 +256,22 @@ public:
                      * (std::sqrt(1.0 + u2) - 1.0);
         }
         double field = 0.0;
+        double electron_internal = 0.0;
         for (std::size_t i = fields_.nghost;
              i < fields_.nghost + fields_.nx(); ++i) {
             for (double component : fields_.EB[i]) field += 0.5 * component * component;
+            if (pe_gamma_ != 1.0) {
+                const double ne = ion_charge_ * fields_.N[i];
+                electron_internal += pe_k_ * std::pow(std::max(ne, 0.0), pe_gamma_)
+                                   / (pe_gamma_ - 1.0);
+            }
         }
         py::dict result;
         result["ion_rest"] = rest;
         result["ion_kinetic"] = kinetic;
+        result["electron_internal"] = electron_internal;
         result["field"] = field;
-        result["total"] = rest + kinetic + field;
+        result["total"] = rest + kinetic + electron_internal + field;
         return result;
     }
 
@@ -273,6 +285,7 @@ private:
     double ion_temperature_ = 0.0;
     double electron_temperature_ = 0.0;
     double pe_gamma_ = 5.0 / 3.0;
+    double pe_k_ = 0.0;
 };
 
 PYBIND11_MODULE(_hpic_test, module)
@@ -305,7 +318,8 @@ PYBIND11_MODULE(_hpic_test, module)
         .def("initialize_maxwellian", &UserRun::initialize_maxwellian,
              py::arg("particles_per_cell"), py::arg("ion_temperature"),
              py::arg("electron_temperature"), py::arg("pe_gamma") = 5.0 / 3.0,
-             py::arg("seed") = 12345)
+             py::arg("seed") = 12345, py::arg("drift_ux") = 0.0,
+             py::arg("drift_uy") = 0.0, py::arg("drift_uz") = 0.0)
         .def("initialize_counterstream", &UserRun::initialize_counterstream,
              py::arg("particles_per_cell_per_beam"),
              py::arg("ion_temperature"), py::arg("electron_temperature"),

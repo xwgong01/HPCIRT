@@ -64,7 +64,9 @@ void uniform_maxwellian_plasma(Fields& fields, Particles& particles,
                                index_t particles_per_cell,
                                real_t ion_temperature,
                                real_t ion_charge, real_t ion_mass,
-                               std::uint64_t seed)
+                               std::uint64_t seed,
+                               real_t drift_ux, real_t drift_uy,
+                               real_t drift_uz)
 {
     if (ion_temperature < 0.0) {
         throw std::invalid_argument("ion temperature must be non-negative");
@@ -80,12 +82,21 @@ void uniform_maxwellian_plasma(Fields& fields, Particles& particles,
         std::mt19937_64 random(seed);
         std::normal_distribution<real_t> normal(0.0, sigma);
         for (index_t p = 0; p < particles.npart(); ++p) {
-            particles.ux[p] = normal(random);
-            particles.uy[p] = normal(random);
-            particles.uz[p] = normal(random);
+            particles.ux[p] = drift_ux + normal(random);
+            particles.uy[p] = drift_uy + normal(random);
+            particles.uz[p] = drift_uz + normal(random);
             particles.ux_b[p] = particles.ux[p];
             particles.uy_b[p] = particles.uy[p];
             particles.uz_b[p] = particles.uz[p];
+        }
+    } else {
+        for (index_t p = 0; p < particles.npart(); ++p) {
+            particles.ux[p] = drift_ux;
+            particles.uy[p] = drift_uy;
+            particles.uz[p] = drift_uz;
+            particles.ux_b[p] = drift_ux;
+            particles.uy_b[p] = drift_uy;
+            particles.uz_b[p] = drift_uz;
         }
     }
 

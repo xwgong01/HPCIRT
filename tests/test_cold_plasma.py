@@ -109,6 +109,35 @@ class ColdUniformPlasmaTest(unittest.TestCase):
         final_positions = np.asarray(sim.particles())[:, 0]
         self.assertTrue(np.all((final_positions >= 0.0) & (final_positions < nx)))
 
+    def test_warm_drifting_maxwellian_conserves_total_energy(self):
+        nx = 64
+        particles_per_cell = 64
+        ion_temperature = 0.01
+        electron_temperature = 0.05
+        drift_ux = 0.2
+        sim = UserRun(nx, nx * particles_per_cell, 0.002)
+        sim.initialize_maxwellian(
+            particles_per_cell=particles_per_cell,
+            ion_temperature=ion_temperature,
+            electron_temperature=electron_temperature,
+            seed=90210,
+            drift_ux=drift_ux,
+        )
+
+        initial = dict(sim.energy())
+        initial_particles = np.asarray(sim.particles())
+        self.assertAlmostEqual(initial_particles[:, 1].mean(), drift_ux, delta=0.01)
+        self.assertAlmostEqual(initial_particles[:, 1].var(), ion_temperature, delta=0.002)
+        self.assertGreater(initial["electron_internal"], 0.0)
+        self.assertGreater(initial["ion_kinetic"], 0.0)
+
+        sim.run(200)
+
+        final = dict(sim.energy())
+        relative_error = abs(final["total"] - initial["total"]) / initial["total"]
+        self.assertLess(relative_error, 1e-5)
+        self.assertGreater(final["field"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
