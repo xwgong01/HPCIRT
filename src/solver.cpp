@@ -55,7 +55,8 @@ void faraday_kernel(Fields& fields, real_t dt, bool use_buffer_e = false)
 }
 
 void ampere_kernel(Fields& fields, AmpereStage stage,
-                   real_t eta, real_t nu, real_t pe_k, real_t pe_gamma)
+                   real_t ion_charge, real_t eta, real_t nu,
+                   real_t pe_k, real_t pe_gamma)
 {
     const bool use_buffer = stage != AmpereStage::correct;
     const bool use_buffer_particles = stage == AmpereStage::second_predict;
@@ -78,33 +79,33 @@ void ampere_kernel(Fields& fields, AmpereStage stage,
                                  jr[2] - 2.0 * j[2] + jl[2]};
 
         const real_t n = density[i];
-        const real_t inv_n = n > 1e-30 ? 1.0 / n : 0.0;
-        const real_t ui[3] = {ion_flux[i][0] * inv_n,
-                              ion_flux[i][1] * inv_n,
-                              ion_flux[i][2] * inv_n};
-        const real_t b[3] = {magnetic[i][3], magnetic[i][4], magnetic[i][5]};
-        const real_t j_cross_b[3] = {
-            j[1] * b[2] - j[2] * b[1],
-            j[2] * b[0] - j[0] * b[2],
-            j[0] * b[1] - j[1] * b[0]
+        const real_t ne = ion_charge * n;
+        const real_t inv_ne = ne > 1e-30 ? 1.0 / ne : 0.0;
+        const real_t ue[3] = {
+            ion_flux[i][0] / (n > 1e-30 ? n : 1.0) - j[0] * inv_ne,
+            ion_flux[i][1] / (n > 1e-30 ? n : 1.0) - j[1] * inv_ne,
+            ion_flux[i][2] / (n > 1e-30 ? n : 1.0) - j[2] * inv_ne
         };
+        const real_t b[3] = {magnetic[i][3], magnetic[i][4], magnetic[i][5]};
 
         const real_t pressure_left = pe_k * std::pow(
-            std::max(density[left], 0.0), pe_gamma);
+            std::max(ion_charge * density[left], 0.0), pe_gamma);
         const real_t pressure_right = pe_k * std::pow(
-            std::max(density[right], 0.0), pe_gamma);
+            std::max(ion_charge * density[right], 0.0), pe_gamma);
         const real_t grad_p[3] = {0.5 * (pressure_right - pressure_left), 0.0, 0.0};
 
-        // E' = -u_i x B + (curl(B) x B)/N - grad(Pe)/N
-        //      + eta curl(B) - nu Delta curl(B).
-        output[i][0] = -(ui[1] * b[2] - ui[2] * b[1])
-                     + j_cross_b[0] * inv_n - grad_p[0] * inv_n
+        // Quasineutrality: n_e = Z n_i, with |q_e| = 1 in code units.
+        // u_e = u_i - curl(B)/n_e; the Hall contribution is included
+        // through -u_e x B, so it must not be added a second time.
+        // E' = -u_e x B - grad(Pe)/n_e + eta curl(B) - nu Delta curl(B).
+        output[i][0] = -(ue[1] * b[2] - ue[2] * b[1])
+                     - grad_p[0] * inv_ne
                      + eta * j[0] - nu * lap_j[0];
-        output[i][1] = -(ui[2] * b[0] - ui[0] * b[2])
-                     + j_cross_b[1] * inv_n - grad_p[1] * inv_n
+        output[i][1] = -(ue[2] * b[0] - ue[0] * b[2])
+                     - grad_p[1] * inv_ne
                      + eta * j[1] - nu * lap_j[1];
-        output[i][2] = -(ui[0] * b[1] - ui[1] * b[0])
-                     + j_cross_b[2] * inv_n - grad_p[2] * inv_n
+        output[i][2] = -(ue[0] * b[1] - ue[1] * b[0])
+                     - grad_p[2] * inv_ne
                      + eta * j[2] - nu * lap_j[2];
     }
 }
@@ -144,6 +145,9 @@ void Solver::operator()(Fields& fields, Particles& particles) const
     if (fields.nx() == 0) {
         throw std::invalid_argument("solver needs at least one field cell");
     }
+    if (particles.charge <= 0.0) {
+        throw std::invalid_argument("ion charge state must be positive");
+    }
 
     Boundary boundary(fields.nx());
     Pusher pusher(dt_);
@@ -151,7 +155,7 @@ void Solver::operator()(Fields& fields, Particles& particles) const
     // First field predictor from the n-level ion density and flux.
     deposit(particles, fields);
     faraday_kernel(fields, dt_);
-    ampere_kernel(fields, AmpereStage::first_predict,
+    ampere_kernel(fields, AmpereStage::first_predict, particles.charge,
                   eta_, nu_, pe_k_, pe_gamma_);
     average_fields(fields);
     boundary.apply_bcs(fields);
@@ -162,7 +166,7 @@ void Solver::operator()(Fields& fields, Particles& particles) const
 
     // Re-predict fields from the first particle predictor.
     faraday_kernel(fields, dt_, true);
-    ampere_kernel(fields, AmpereStage::second_predict,
+    ampere_kernel(fields, AmpereStage::second_predict, particles.charge,
                   eta_, nu_, pe_k_, pe_gamma_);
     average_fields(fields);
     boundary.apply_bcs(fields);
@@ -173,7 +177,7 @@ void Solver::operator()(Fields& fields, Particles& particles) const
 
     // Correct B with E^(1/2), then obtain E^(n+1) from n+1 quantities.
     correct_magnetic_field(fields, dt_);
-    ampere_kernel(fields, AmpereStage::correct,
+    ampere_kernel(fields, AmpereStage::correct, particles.charge,
                   eta_, nu_, pe_k_, pe_gamma_);
     boundary.apply_bcs(fields);
 }
