@@ -1,10 +1,12 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "../include/deposit.hpp"
 #include "../include/pgen.hpp"
 #include "../include/solver.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -98,6 +100,124 @@ private:
     hpic::Solver solver_;
 };
 
+class UserRun {
+public:
+    UserRun(std::size_t nx, std::size_t particle_capacity, double dt,
+            double ion_charge, double ion_mass)
+        : fields_(nx, 2), particles_(particle_capacity), solver_(dt)
+    {
+        if (ion_charge <= 0.0 || ion_mass <= 0.0) {
+            throw std::invalid_argument("ion charge and mass must be positive");
+        }
+        particles_.charge = ion_charge;
+        particles_.mass = ion_mass;
+        clear();
+    }
+
+    void clear()
+    {
+        for (auto& row : fields_.EB) row.fill(0.0);
+        for (auto& row : fields_.EB_b) row.fill(0.0);
+        std::fill(fields_.N.begin(), fields_.N.end(), 0.0);
+        std::fill(fields_.N_b.begin(), fields_.N_b.end(), 0.0);
+        for (auto& row : fields_.J_p) row = {0.0, 0.0, 0.0};
+        for (auto& row : fields_.J_p_b) row = {0.0, 0.0, 0.0};
+        particles_.set_npart(0);
+    }
+
+    void set_field(std::size_t cell, double ex, double ey, double ez,
+                   double bx, double by, double bz)
+    {
+        if (cell >= fields_.nx()) {
+            throw std::out_of_range("field cell index out of range");
+        }
+        fields_.EB[fields_.nghost + cell] = {ex, ey, ez, bx, by, bz};
+    }
+
+    void add_particle(double x, double ux, double uy, double uz,
+                      double weight = 1.0)
+    {
+        const std::size_t p = particles_.npart();
+        if (p >= particles_.capacity()) {
+            throw std::out_of_range("particle capacity exceeded");
+        }
+        particles_.id[p] = p;
+        particles_.x[p] = x;
+        particles_.ux[p] = ux;
+        particles_.uy[p] = uy;
+        particles_.uz[p] = uz;
+        particles_.w[p] = weight;
+        particles_.x_b[p] = x;
+        particles_.ux_b[p] = ux;
+        particles_.uy_b[p] = uy;
+        particles_.uz_b[p] = uz;
+        particles_.set_npart(p + 1);
+    }
+
+    void deposit_particles() { hpic::deposit(particles_, fields_); }
+    void step() { solver_(fields_, particles_); }
+
+    void run(std::size_t steps)
+    {
+        for (std::size_t i = 0; i < steps; ++i) step();
+    }
+
+    std::vector<std::array<double, 6>> field_state() const
+    {
+        return std::vector<std::array<double, 6>>(
+            fields_.EB.begin() + fields_.nghost,
+            fields_.EB.begin() + fields_.nghost + fields_.nx());
+    }
+
+    std::vector<std::array<double, 5>> particle_state() const
+    {
+        std::vector<std::array<double, 5>> state;
+        state.reserve(particles_.npart());
+        for (std::size_t p = 0; p < particles_.npart(); ++p) {
+            state.push_back({particles_.x[p], particles_.ux[p],
+                             particles_.uy[p], particles_.uz[p],
+                             particles_.w[p]});
+        }
+        return state;
+    }
+
+    std::vector<double> density() const
+    {
+        return std::vector<double>(fields_.N.begin() + fields_.nghost,
+                                   fields_.N.begin() + fields_.nghost + fields_.nx());
+    }
+
+    py::dict energy() const
+    {
+        double rest = 0.0;
+        double kinetic = 0.0;
+        for (std::size_t p = 0; p < particles_.npart(); ++p) {
+            const double u2 = particles_.ux[p] * particles_.ux[p]
+                            + particles_.uy[p] * particles_.uy[p]
+                            + particles_.uz[p] * particles_.uz[p];
+            rest += particles_.mass * particles_.w[p];
+            kinetic += particles_.mass * particles_.w[p]
+                     * (std::sqrt(1.0 + u2) - 1.0);
+        }
+        double field = 0.0;
+        for (std::size_t i = fields_.nghost;
+             i < fields_.nghost + fields_.nx(); ++i) {
+            for (double component : fields_.EB[i]) field += 0.5 * component * component;
+        }
+        py::dict result;
+        result["ion_rest"] = rest;
+        result["ion_kinetic"] = kinetic;
+        result["field"] = field;
+        result["total"] = rest + kinetic + field;
+        return result;
+    }
+
+private:
+    hpic::Fields fields_;
+    hpic::Particles particles_;
+    hpic::Solver solver_;
+};
+
 PYBIND11_MODULE(_hpic_test, module)
 {
     py::class_<ColdPlasmaRun>(module, "ColdPlasmaRun")
@@ -112,4 +232,23 @@ PYBIND11_MODULE(_hpic_test, module)
         .def("max_speed", &ColdPlasmaRun::max_speed)
         .def("max_abs_field", &ColdPlasmaRun::max_abs_field)
         .def("density", &ColdPlasmaRun::density);
+
+    py::class_<UserRun>(module, "UserRun")
+        .def(py::init<std::size_t, std::size_t, double, double, double>(),
+             py::arg("nx"), py::arg("particle_capacity"), py::arg("dt"),
+             py::arg("ion_charge") = 1.0, py::arg("ion_mass") = 1.0)
+        .def("clear", &UserRun::clear)
+        .def("set_field", &UserRun::set_field,
+             py::arg("cell"), py::arg("ex"), py::arg("ey"), py::arg("ez"),
+             py::arg("bx"), py::arg("by"), py::arg("bz"))
+        .def("add_particle", &UserRun::add_particle,
+             py::arg("x"), py::arg("ux"), py::arg("uy"), py::arg("uz"),
+             py::arg("weight") = 1.0)
+        .def("deposit", &UserRun::deposit_particles)
+        .def("step", &UserRun::step)
+        .def("run", &UserRun::run)
+        .def("fields", &UserRun::field_state)
+        .def("particles", &UserRun::particle_state)
+        .def("density", &UserRun::density)
+        .def("energy", &UserRun::energy);
 }
