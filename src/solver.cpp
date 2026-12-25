@@ -19,10 +19,12 @@ index_t cell_index(const Fields& fields, index_t cell)
     return fields.nghost + cell % fields.nx();
 }
 
-std::array<real_t, 3> curl_b(const Fields& fields,
-                             const std::vector<std::array<real_t, 6>>& EB,
-                             index_t cell)
+enum class AmpereStage { first_predict, second_predict, correct };
+
+std::array<real_t, 3> curl_b(const Fields& fields, index_t cell,
+                             bool use_buffer)
 {
+    const auto& EB = use_buffer ? fields.EB_b : fields.EB;
     const index_t nx = fields.nx();
     const real_t dBz = 0.5 * (EB[cell_index(fields, cell + 1)][5]
                              - EB[cell_index(fields, cell + nx - 1)][5]);
@@ -31,11 +33,10 @@ std::array<real_t, 3> curl_b(const Fields& fields,
     return {0.0, -dBz, dBy};
 }
 
-void faraday_kernel(const Fields& fields,
-                    const std::vector<std::array<real_t, 6>>& input,
-                    std::vector<std::array<real_t, 6>>& output,
-                    real_t dt)
+void faraday_kernel(Fields& fields, real_t dt, bool use_buffer_e = false)
 {
+    const auto& input = use_buffer_e ? fields.EB_b : fields.EB;
+    auto& output = fields.EB_b;
     const auto nx = static_cast<std::ptrdiff_t>(fields.nx());
 #pragma omp parallel for
     for (std::ptrdiff_t c = 0; c < nx; ++c) {
@@ -53,13 +54,15 @@ void faraday_kernel(const Fields& fields,
     }
 }
 
-void ampere_kernel(const Fields& fields,
-                   const std::vector<std::array<real_t, 6>>& magnetic,
-                   const std::vector<real_t>& density,
-                   const std::vector<std::array<real_t, 3>>& ion_flux,
-                   std::vector<std::array<real_t, 6>>& output,
+void ampere_kernel(Fields& fields, AmpereStage stage,
                    real_t eta, real_t nu, real_t pe_k, real_t pe_gamma)
 {
+    const bool use_buffer = stage != AmpereStage::correct;
+    const bool use_buffer_particles = stage == AmpereStage::second_predict;
+    const auto& magnetic = use_buffer ? fields.EB_b : fields.EB;
+    const auto& density = use_buffer_particles ? fields.N_b : fields.N;
+    const auto& ion_flux = use_buffer_particles ? fields.J_p_b : fields.J_p;
+    auto& output = use_buffer ? fields.EB_b : fields.EB;
     const auto nx = static_cast<std::ptrdiff_t>(fields.nx());
 #pragma omp parallel for
     for (std::ptrdiff_t c = 0; c < nx; ++c) {
@@ -67,9 +70,9 @@ void ampere_kernel(const Fields& fields,
         const index_t i = cell_index(fields, cell);
         const index_t left = cell_index(fields, cell + fields.nx() - 1);
         const index_t right = cell_index(fields, cell + 1);
-        const auto j = curl_b(fields, magnetic, cell);
-        const auto jl = curl_b(fields, magnetic, cell + fields.nx() - 1);
-        const auto jr = curl_b(fields, magnetic, cell + 1);
+        const auto j = curl_b(fields, cell, use_buffer);
+        const auto jl = curl_b(fields, cell + fields.nx() - 1, use_buffer);
+        const auto jr = curl_b(fields, cell + 1, use_buffer);
         const real_t lap_j[3] = {jr[0] - 2.0 * j[0] + jl[0],
                                  jr[1] - 2.0 * j[1] + jl[1],
                                  jr[2] - 2.0 * j[2] + jl[2]};
@@ -147,8 +150,8 @@ void Solver::operator()(Fields& fields, Particles& particles) const
 
     // First field predictor from the n-level ion density and flux.
     deposit(particles, fields);
-    faraday_kernel(fields, fields.EB, fields.EB_b, dt_);
-    ampere_kernel(fields, fields.EB_b, fields.N, fields.J_p, fields.EB_b,
+    faraday_kernel(fields, dt_);
+    ampere_kernel(fields, AmpereStage::first_predict,
                   eta_, nu_, pe_k_, pe_gamma_);
     average_fields(fields);
     boundary.apply_bcs(fields);
@@ -158,8 +161,8 @@ void Solver::operator()(Fields& fields, Particles& particles) const
     deposit(particles, fields, true);
 
     // Re-predict fields from the first particle predictor.
-    faraday_kernel(fields, fields.EB_b, fields.EB_b, dt_);
-    ampere_kernel(fields, fields.EB_b, fields.N_b, fields.J_p_b, fields.EB_b,
+    faraday_kernel(fields, dt_, true);
+    ampere_kernel(fields, AmpereStage::second_predict,
                   eta_, nu_, pe_k_, pe_gamma_);
     average_fields(fields);
     boundary.apply_bcs(fields);
@@ -170,7 +173,7 @@ void Solver::operator()(Fields& fields, Particles& particles) const
 
     // Correct B with E^(1/2), then obtain E^(n+1) from n+1 quantities.
     correct_magnetic_field(fields, dt_);
-    ampere_kernel(fields, fields.EB, fields.N, fields.J_p, fields.EB,
+    ampere_kernel(fields, AmpereStage::correct,
                   eta_, nu_, pe_k_, pe_gamma_);
     boundary.apply_bcs(fields);
 }
