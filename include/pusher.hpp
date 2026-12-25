@@ -16,7 +16,7 @@ enum push_mode {
 // dx here: one code cell and one code time unit both have value 1.
 class Pusher {
 public:
-    explicit Pusher(real_t dt, real_t q_over_m = 1.0);
+    explicit Pusher(real_t dt);
 
     void push(Fields& fields, Particles& particles,
               push_mode mode = formal) const;
@@ -30,7 +30,6 @@ public:
 
 private:
     real_t dt_;
-    real_t q_over_m_;
 };
 
 }

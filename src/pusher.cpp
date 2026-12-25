@@ -83,9 +83,8 @@ void boris(real_t& ux, real_t& uy, real_t& uz,
 
 }
 
-Pusher::Pusher(real_t dt, real_t q_over_m)
-    : dt_(dt),
-      q_over_m_(q_over_m)
+Pusher::Pusher(real_t dt)
+    : dt_(dt)
 {}
 
 void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
@@ -96,6 +95,11 @@ void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
     if (particles.npart() > particles.capacity()) {
         throw std::invalid_argument("npart is larger than the particle arrays");
     }
+    if (particles.mass == 0.0) {
+        throw std::invalid_argument("particle mass must not be zero");
+    }
+
+    const real_t q_over_m = particles.charge / particles.mass;
 
     Boundary boundary(fields.nx());
     boundary.apply_bcs(fields);
@@ -112,7 +116,7 @@ void Pusher::push(Fields& fields, Particles& particles, push_mode mode) const
         real_t uz = particles.uz[i];
         const auto field = interpolate(fields, x);
 
-        boris(ux, uy, uz, field, q_over_m_, dt_);
+        boris(ux, uy, uz, field, q_over_m, dt_);
 
         const real_t gamma = std::sqrt(
             1.0 + ux * ux + uy * uy + uz * uz);

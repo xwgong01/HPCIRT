@@ -10,6 +10,10 @@ namespace hpic {
 // Every member array has length Npmax. Only [0, npart()) is active.
 // x and x_b are code coordinates: one grid spacing has length 1.
 struct Particles {
+    // Species charge and mass in the user setup's self-consistent units.
+    real_t charge = 1.0;
+    real_t mass = 1.0;
+
     std::vector<index_t> id;
     std::vector<real_t> ux;
     std::vector<real_t> uy;

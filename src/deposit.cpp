@@ -26,6 +26,9 @@ void deposit(const Particles& particles, Fields& fields, bool buffer)
     if (particles.npart() > particles.capacity()) {
         throw std::invalid_argument("npart is larger than the particle arrays");
     }
+    if (particles.mass == 0.0) {
+        throw std::invalid_argument("particle mass must not be zero");
+    }
     if (fields.N.size() != fields.EB.size()
         || fields.N_b.size() != fields.EB.size()
         || fields.J_p.size() != fields.EB.size()
@@ -64,9 +67,10 @@ void deposit(const Particles& particles, Fields& fields, bool buffer)
         const real_t uz = buffer ? particles.uz_b[particle] : particles.uz[particle];
         const real_t gamma = std::sqrt(1.0 + ux * ux + uy * uy + uz * uz);
         const real_t weight = particles.w[particle];
-        const real_t current[3] = {weight * ux / gamma,
-                                   weight * uy / gamma,
-                                   weight * uz / gamma};
+        const real_t charge_weight = particles.charge * weight;
+        const real_t current[3] = {charge_weight * ux / gamma,
+                                   charge_weight * uy / gamma,
+                                   charge_weight * uz / gamma};
 
         for (int component = 0; component < 2; ++component) {
             const index_t cell_index = component == 0 ? left : right;

@@ -13,6 +13,7 @@ namespace hpic {
 struct Fields {
     std::vector<std::array<real_t, 6>> EB;
     std::vector<std::array<real_t, 6>> EB_b;
+    // Weighted ion number density and ion current density, respectively.
     std::vector<real_t> N;
     std::vector<real_t> N_b;
     std::vector<std::array<real_t, 3>> J_p;
