@@ -34,6 +34,23 @@ pybind11_add_module(_hpic_test tests/pybind_module.cpp)
 target_link_libraries(_hpic_test PRIVATE hpic1d)
 
 enable_testing()
+add_executable(test_algorithms tests/test_algorithms.cpp)
+target_link_libraries(test_algorithms PRIVATE hpic1d)
+
+foreach(algorithm_test IN ITEMS
+        shape
+        deposit
+        periodic_boundary
+        boris_electric
+        boris_magnetic
+        faraday
+        ohm_pressure
+        ohm_hall
+        timestep_convergence)
+    add_test(NAME algorithm_${algorithm_test}
+        COMMAND test_algorithms ${algorithm_test})
+endforeach()
+
 add_test(NAME cold_uniform_plasma
     COMMAND ${Python_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cold_plasma.py)
 set_tests_properties(cold_uniform_plasma PROPERTIES

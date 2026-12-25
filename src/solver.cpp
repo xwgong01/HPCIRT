@@ -133,8 +133,8 @@ void correct_magnetic_field(Fields& fields, real_t dt)
         const index_t right = cell_index(fields, cell + 1);
         const real_t dEz = 0.5 * (fields.EB_b[right][2] - fields.EB_b[left][2]);
         const real_t dEy = 0.5 * (fields.EB_b[right][1] - fields.EB_b[left][1]);
-        fields.EB[i][4] -= dt * dEz;
-        fields.EB[i][5] += dt * dEy;
+        fields.EB[i][4] += dt * dEz;
+        fields.EB[i][5] -= dt * dEy;
     }
 }
 
