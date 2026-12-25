@@ -3,6 +3,9 @@
 #include "../include/deposit.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <random>
 #include <stdexcept>
 
 namespace hpic::pgen {
@@ -51,6 +54,38 @@ void uniform_cold_plasma(Fields& fields, Particles& particles,
             particles.ux_b[p] = drift_ux;
             particles.uy_b[p] = drift_uy;
             particles.uz_b[p] = drift_uz;
+        }
+    }
+
+    deposit(particles, fields);
+}
+
+void uniform_maxwellian_plasma(Fields& fields, Particles& particles,
+                               index_t particles_per_cell,
+                               real_t ion_temperature,
+                               real_t ion_charge, real_t ion_mass,
+                               std::uint64_t seed)
+{
+    if (ion_temperature < 0.0) {
+        throw std::invalid_argument("ion temperature must be non-negative");
+    }
+
+    uniform_cold_plasma(fields, particles, particles_per_cell,
+                        ion_charge, ion_mass);
+
+    // Non-relativistic Maxwellian in proper-velocity components; valid for
+    // the intended low-temperature initial conditions (T_i << m_i c^2).
+    const real_t sigma = std::sqrt(ion_temperature / ion_mass);
+    if (sigma > 0.0) {
+        std::mt19937_64 random(seed);
+        std::normal_distribution<real_t> normal(0.0, sigma);
+        for (index_t p = 0; p < particles.npart(); ++p) {
+            particles.ux[p] = normal(random);
+            particles.uy[p] = normal(random);
+            particles.uz[p] = normal(random);
+            particles.ux_b[p] = particles.ux[p];
+            particles.uy_b[p] = particles.uy[p];
+            particles.uz_b[p] = particles.uz[p];
         }
     }
 

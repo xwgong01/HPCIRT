@@ -104,7 +104,8 @@ class UserRun {
 public:
     UserRun(std::size_t nx, std::size_t particle_capacity, double dt,
             double ion_charge, double ion_mass)
-        : fields_(nx, 2), particles_(particle_capacity), solver_(dt)
+        : fields_(nx, 2), particles_(particle_capacity), solver_(dt),
+          dt_(dt), ion_charge_(ion_charge), ion_mass_(ion_mass)
     {
         if (ion_charge <= 0.0 || ion_mass <= 0.0) {
             throw std::invalid_argument("ion charge and mass must be positive");
@@ -156,6 +157,31 @@ public:
 
     void deposit_particles() { hpic::deposit(particles_, fields_); }
     void step() { solver_(fields_, particles_); }
+
+    void initialize_maxwellian(std::size_t particles_per_cell,
+                               double ion_temperature,
+                               double electron_temperature,
+                               double pe_gamma = 5.0 / 3.0,
+                               std::uint64_t seed = 12345)
+    {
+        if (electron_temperature < 0.0 || pe_gamma <= 0.0) {
+            throw std::invalid_argument("electron temperature and gamma are invalid");
+        }
+        hpic::pgen::uniform_maxwellian_plasma(
+            fields_, particles_, particles_per_cell, ion_temperature,
+            ion_charge_, ion_mass_, seed);
+        const double initial_ne = ion_charge_; // uniform N_i = 1
+        const double pe_k = electron_temperature
+                          / std::pow(initial_ne, pe_gamma);
+        solver_ = hpic::Solver(dt_, 0.0, 0.0, pe_k, pe_gamma);
+        ion_temperature_ = ion_temperature;
+        electron_temperature_ = electron_temperature;
+        pe_gamma_ = pe_gamma;
+    }
+
+    double ion_temperature() const { return ion_temperature_; }
+    double electron_temperature() const { return electron_temperature_; }
+    double pe_gamma() const { return pe_gamma_; }
 
     void run(std::size_t steps)
     {
@@ -216,6 +242,12 @@ private:
     hpic::Fields fields_;
     hpic::Particles particles_;
     hpic::Solver solver_;
+    double dt_;
+    double ion_charge_;
+    double ion_mass_;
+    double ion_temperature_ = 0.0;
+    double electron_temperature_ = 0.0;
+    double pe_gamma_ = 5.0 / 3.0;
 };
 
 PYBIND11_MODULE(_hpic_test, module)
@@ -245,6 +277,13 @@ PYBIND11_MODULE(_hpic_test, module)
              py::arg("x"), py::arg("ux"), py::arg("uy"), py::arg("uz"),
              py::arg("weight") = 1.0)
         .def("deposit", &UserRun::deposit_particles)
+        .def("initialize_maxwellian", &UserRun::initialize_maxwellian,
+             py::arg("particles_per_cell"), py::arg("ion_temperature"),
+             py::arg("electron_temperature"), py::arg("pe_gamma") = 5.0 / 3.0,
+             py::arg("seed") = 12345)
+        .def_property_readonly("ion_temperature", &UserRun::ion_temperature)
+        .def_property_readonly("electron_temperature", &UserRun::electron_temperature)
+        .def_property_readonly("pe_gamma", &UserRun::pe_gamma)
         .def("step", &UserRun::step)
         .def("run", &UserRun::run)
         .def("fields", &UserRun::field_state)

@@ -1,6 +1,8 @@
 import unittest
 
-from _hpic_test import ColdPlasmaRun
+import numpy as np
+
+from _hpic_test import ColdPlasmaRun, UserRun
 
 
 class ColdUniformPlasmaTest(unittest.TestCase):
@@ -41,6 +43,34 @@ class ColdUniformPlasmaTest(unittest.TestCase):
         self.assertAlmostEqual(final["ion_kinetic"], expected_kinetic, delta=1e-11)
         self.assertLess(sim.max_abs_field(), 1e-12)
         self.assertAlmostEqual(sim.max_speed(), drift_ux, delta=1e-12)
+        for density in sim.density():
+            self.assertAlmostEqual(density, 1.0, delta=1e-12)
+
+    def test_maxwellian_ion_initialization_uses_requested_temperatures(self):
+        nx = 64
+        particles_per_cell = 32
+        ion_temperature = 0.02
+        electron_temperature = 0.05
+        sim = UserRun(nx, nx * particles_per_cell, 0.01)
+        sim.initialize_maxwellian(
+            particles_per_cell,
+            ion_temperature,
+            electron_temperature,
+            pe_gamma=5.0 / 3.0,
+            seed=90210,
+        )
+
+        state = np.asarray(sim.particles())
+        self.assertAlmostEqual(sim.ion_temperature, ion_temperature)
+        self.assertAlmostEqual(sim.electron_temperature, electron_temperature)
+        self.assertEqual(state.shape, (nx * particles_per_cell, 5))
+        self.assertTrue(np.all(np.abs(state[:, 1:4].mean(axis=0)) < 0.02))
+        np.testing.assert_allclose(
+            state[:, 1:4].var(axis=0),
+            ion_temperature,
+            rtol=0.12,
+            atol=0.0,
+        )
         for density in sim.density():
             self.assertAlmostEqual(density, 1.0, delta=1e-12)
 
